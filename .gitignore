@@ -1,0 +1,38 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Allow example configuration
+!.env.example
+
+# Testing and code quality
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# PyInstaller build files
+build/
+dist/
+*.spec
+
+# Database files and backups
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+
+# PyCharm configuration
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
