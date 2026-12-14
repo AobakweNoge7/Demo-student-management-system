@@ -330,12 +330,6 @@ def retrieve_grades_menu(grade_service):
                 "%"
             )
 
-            print(
-                "Assessment Weight:",
-                grade["WeightPercentage"],
-                "%"
-            )
-
             print("Term:", grade["TermName"])
             print("-" * 65)
 
@@ -346,7 +340,171 @@ def retrieve_grades_menu(grade_service):
         print("\nDatabase operation failed:", error)
 
 
-def run_menu(student_service, grade_service):
+def view_academic_report_menu(report_service):
+    """Display a student's academic performance summary."""
+
+    print("\n" + "=" * 65)
+    print("                  STUDENT ACADEMIC REPORT")
+    print("=" * 65)
+
+    # Collect StudentID
+    student_id = get_positive_integer(
+        "Enter Student ID: "
+    )
+
+    try:
+
+        # Generate the report
+        report = report_service.get_student_academic_report(
+            student_id
+        )
+
+        student = report["student"]
+
+        #  Display student information
+        print("\nSTUDENT INFORMATION")
+        print("-" * 65)
+
+        print("Student ID:", student.student_id)
+        print("Admission Number:", student.admission_number)
+
+        print(
+            "Full Name:",
+            student.first_name,
+            student.last_name
+        )
+
+        print("Date of Birth:", student.date_of_birth)
+        print("Email:", student.email)
+
+        # Check whether assessment results exist
+        if not report["subject_results"]:
+
+            print("\nNo assessment results available.")
+            return
+
+
+        #  Display subject performance
+        print("\nSUBJECT PERFORMANCE")
+        print("-" * 105)
+
+        print(
+            f"{'YEAR':<18}"
+            f"{'TERM':<12}"
+            f"{'SUBJECT':<22}"
+            f"{'TEST':<12}"
+            f"{'FINAL EXAM':<15}"
+            f"{'AVERAGE':<14}"
+            f"{'STATUS':<12}"
+        )
+
+        print("-" * 105)
+
+        for result in report["subject_results"]:
+
+            test = (
+                f"{result['TestPercentage']:.2f}%"
+                if result["TestPercentage"] is not None
+                else "PENDING"
+            )
+
+            exam = (
+                f"{result['ExamPercentage']:.2f}%"
+                if result["ExamPercentage"] is not None
+                else "PENDING"
+            )
+
+            average = (
+                f"{result['WeightedAverage']:.2f}%"
+                if result["WeightedAverage"] is not None
+                else "PENDING"
+            )
+
+            print(
+                f"{str(result['YearName']):<18}"
+                f"{str(result['TermName']):<12}"
+                f"{str(result['SubjectName']):<22}"
+                f"{test:<12}"
+                f"{exam:<15}"
+                f"{average:<14}"
+                f"{result['Status']:<12}"
+            )
+
+        print("-" * 105)
+
+        # Display overall summary
+        print("\nOVERALL PERFORMANCE SUMMARY")
+        print("-" * 65)
+
+        print(
+            "Total Assessment Records:",
+            report["total_assessments"]
+        )
+
+        print(
+            "Completed Subjects:",
+            report["completed_subjects"]
+        )
+
+        if report["overall_average"] is not None:
+
+            print(
+                "Overall Average:",
+                f"{report['overall_average']:.2f}%"
+            )
+
+            highest = report["highest"]
+            lowest = report["lowest"]
+
+            print("\nHIGHEST PERFORMANCE")
+            print("Subject:", highest["SubjectName"])
+            print("Term:", highest["TermName"])
+            print(
+                "Average:",
+                f"{highest['WeightedAverage']:.2f}%"
+            )
+
+            print("\nLOWEST PERFORMANCE")
+            print("Subject:", lowest["SubjectName"])
+            print("Term:", lowest["TermName"])
+            print(
+                "Average:",
+                f"{lowest['WeightedAverage']:.2f}%"
+            )
+
+        else:
+            print("Overall Average: PENDING")
+            print("No completed subject results are available.")
+
+        print("\n" + "=" * 65)
+        print("             END OF ACADEMIC REPORT")
+        print("=" * 65)
+
+        #  Display lowest-performing subject
+        lowest = report["lowest"]
+
+        print("\nLOWEST PERFORMANCE")
+
+        print("Subject:", lowest["SubjectName"])
+        print("Term:", lowest["TermName"])
+
+        print(
+            "Average:",
+            f"{lowest['WeightedAverage']:.2f}%"
+        )
+
+        print("\n" + "=" * 65)
+        print("             END OF ACADEMIC REPORT")
+        print("=" * 65)
+
+    except GradebookError as error:
+        print("\nAcademic report failed:", error)
+
+    except Exception as error:
+        print("\nUnable to generate academic report:", error)
+
+
+def run_menu(student_service, grade_service, report_service):
     """Run the Student Performance Management System menu."""
 
     while True:
@@ -383,7 +541,7 @@ def run_menu(student_service, grade_service):
 
         elif choice == "7":
 
-            print("Academic report functionality will be implemented later.")
+            view_academic_report_menu(report_service)
 
 
         elif choice == "0":

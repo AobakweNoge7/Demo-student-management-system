@@ -406,3 +406,75 @@ ORDER BY name;
 
 PRINT 'STUDENT MANAGEMENT database objects created successfully.';
 
+ /* ============================================================
+   15. CHANGE MARK WEIGHTS
+   FROM 100% TO 40% TEST AND 60% EXAMINATION
+   ============================================================ */
+
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Change the existing Test from 100% to 40%.
+    UPDATE dbo.Assessments
+    SET WeightPercentage = 40.00
+    WHERE ClassSubjectAssignmentID = 1
+      AND TermID = 1
+      AND AssessmentName = N'DEMO Test 1'
+      AND AssessmentType = N'Test';
+
+    IF @@ROWCOUNT <> 1
+        THROW 50010, 'Expected exactly one existing Test assessment.', 1;
+
+    -- Create the Final Examination if it does not exist.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM dbo.Assessments
+        WHERE ClassSubjectAssignmentID = 1
+          AND TermID = 1
+          AND AssessmentType = N'Examination'
+    )
+    BEGIN
+        INSERT INTO dbo.Assessments
+        (
+            ClassSubjectAssignmentID,
+            ClassID,
+            AcademicYearID,
+            TermID,
+            AssessmentName,
+            AssessmentType,
+            MaxScore,
+            WeightPercentage
+        )
+        SELECT
+            ClassSubjectAssignmentID,
+            ClassID,
+            AcademicYearID,
+            TermID,
+            N'DEMO Final Examination',
+            N'Examination',
+            100.00,
+            60.00
+        FROM dbo.Assessments
+        WHERE ClassSubjectAssignmentID = 1
+          AND TermID = 1
+          AND AssessmentName = N'DEMO Test 1'
+          AND AssessmentType = N'Test';
+    END;
+
+    COMMIT TRANSACTION;
+
+    PRINT 'Assessment configuration updated successfully.';
+
+END TRY
+BEGIN CATCH
+
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+
+END CATCH;
+
+
